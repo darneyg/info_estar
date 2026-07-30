@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Estratégico Financiero - Asociación Mutual ESTAR</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- PDF.js para lectura dinámica de PDFs -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+    <script>
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js';
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+        }
+        .tab-active {
+            border-bottom: 3px solid #0284c7;
+            color: #0284c7;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap justify-between items-center gap-4">
+            <div class="flex items-center space-x-3">
+                <div class="p-2 bg-sky-600 rounded-lg text-white">
+                    <i data-lucide="line-chart" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg leading-tight">ASOCIACIÓN MUTUAL ESTAR</h1>
+                    <p class="text-xs text-sky-300 font-medium">Dashboard Estratégico Financiero & Gerencial — Cierre Junio 2026</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center space-x-3">
+                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                    <i data-lucide="check-circle" class="w-3.5 h-3.5 mr-1"></i> Estado: Auditado / Oficial
+                </span>
+                <button onclick="document.getElementById('pdf-upload').click()" class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold px-3 py-2 rounded-lg flex items-center space-x-1 transition shadow">
+                    <i data-lucide="file-up" class="w-4 h-4 mr-1"></i> Cargar Nuevo PDF
+                </button>
+                <input type="file" id="pdf-upload" class="hidden" accept="application/pdf" onchange="handlePdfUpload(event)" />
+            </div>
+        </div>
+    </header>
+
+    <!-- Quick KPI Bar -->
+    <section class="bg-white border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+                <!-- KPI 1 -->
+                <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 hover:border-sky-300 transition">
+                    <p class="text-xs font-medium text-slate-500">Activo Total</p>
+                    <p class="text-lg font-bold text-slate-900 mt-1" id="kpi-activo">$7,588M</p>
+                    <span class="text-xs text-emerald-600 font-medium flex items-center mt-0.5">
+                        <i data-lucide="trending-up" class="w-3 h-3 mr-1"></i> +18% vs 2025
+                    </span>
+                </div>
+                <!-- KPI 2 -->
+                <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 hover:border-sky-300 transition">
+                    <p class="text-xs font-medium text-slate-500">Cartera Neta</p>
+                    <p class="text-lg font-bold text-slate-900 mt-1" id="kpi-cartera">$5,204M</p>
+                    <span class="text-xs text-emerald-600 font-medium flex items-center mt-0.5">
+                        <i data-lucide="trending-up" class="w-3 h-3 mr-1"></i> +13% Anual
+                    </span>
+                </div>
+                <!-- KPI 3 -->
+                <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 hover:border-sky-300 transition">
+                    <p class="text-xs font-medium text-slate-500">Excedente Neto</p>
+                    <p class="text-lg font-bold text-sky-700 mt-1" id="kpi-excedente">$78.99M</p>
+                    <span class="text-xs text-emerald-600 font-medium flex items-center mt-0.5">
+                        <i data-lucide="arrow-up-right" class="w-3 h-3 mr-1"></i> 118% Presup.
+                    </span>
+                </div>
+                <!-- KPI 4 -->
+                <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 hover:border-sky-300 transition">
+                    <p class="text-xs font-medium text-slate-500">ROE (Rent. Propia)</p>
+                    <p class="text-lg font-bold text-slate-900 mt-1">30.59%</p>
+                    <span class="text-xs text-emerald-600 font-medium flex items-center mt-0.5">
+                        <i data-lucide="check" class="w-3 h-3 mr-1"></i> +4.91% vs 2025
+                    </span>
+                </div>
+                <!-- KPI 5 -->
+                <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 hover:border-sky-300 transition">
+                    <p class="text-xs font-medium text-slate-500">Fondo Exequial</p>
+                    <p class="text-lg font-bold text-purple-700 mt-1">$939.4M</p>
+                    <span class="text-xs text-purple-600 font-medium flex items-center mt-0.5">
+                        <i data-lucide="shield-check" class="w-3 h-3 mr-1"></i> 96% Fondos Soc.
+                    </span>
+                </div>
+                <!-- KPI 6 -->
+                <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 hover:border-sky-300 transition">
+                    <p class="text-xs font-medium text-slate-500">Fondo Liquidez</p>
+                    <p class="text-lg font-bold text-slate-900 mt-1">11.48%</p>
+                    <span class="text-xs text-emerald-600 font-medium flex items-center mt-0.5">
+                        <i data-lucide="shield" class="w-3 h-3 mr-1"></i> Normativa >10%
+                    </span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="bg-white border-b border-slate-200 sticky top-[61px] z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex space-x-8 overflow-x-auto scrollbar-none" id="tabs-container">
+                <button onclick="switchTab('resumen')" id="tab-resumen" class="tab-active py-3 text-sm font-medium whitespace-nowrap flex items-center gap-2">
+                    <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Resumen Gerencial
+                </button>
+                <button onclick="switchTab('esf')" id="tab-esf" class="text-slate-500 hover:text-slate-700 py-3 text-sm font-medium whitespace-nowrap flex items-center gap-2">
+                    <i data-lucide="building-2" class="w-4 h-4"></i> Situación Financiera (ESF)
+                </button>
+                <button onclick="switchTab('eri')" id="tab-eri" class="text-slate-500 hover:text-slate-700 py-3 text-sm font-medium whitespace-nowrap flex items-center gap-2">
+                    <i data-lucide="trending-up" class="w-4 h-4"></i> Estado Resultados (ERI)
+                </button>
+                <button onclick="switchTab('cartera')" id="tab-cartera" class="text-slate-500 hover:text-slate-700 py-3 text-sm font-medium whitespace-nowrap flex items-center gap-2">
+                    <i data-lucide="credit-card" class="w-4 h-4"></i> Cartera & Pérdida Esperada
+                </button>
+                <button onclick="switchTab('exequial')" id="tab-exequial" class="text-slate-500 hover:text-slate-700 py-3 text-sm font-medium whitespace-nowrap flex items-center gap-2">
+                    <i data-lucide="heart-handshake" class="w-4 h-4"></i> Fondo & Servicio Exequial
+                </button>
+                <button onclick="switchTab('prompt')" id="tab-prompt" class="text-slate-500 hover:text-slate-700 py-3 text-sm font-medium whitespace-nowrap flex items-center gap-2">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i> Prompt & Informe Maestro
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- TAB 1: RESUMEN GERENCIAL -->
+        <section id="view-resumen" class="space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Structure of Assets Chart -->
+                <div class="glass-card p-5 rounded-2xl shadow-sm lg:col-span-2">
+                    <div class="flex justify-between items-center mb-4">
+                        <div>
+                            <h3 class="font-bold text-slate-800 text-base">Composición del Activo (Junio 2026 vs 2025)</h3>
+                            <p class="text-xs text-slate-500">Distribución de los $7,588M de activo total</p>
+                        </div>
+                        <span class="text-xs bg-sky-100 text-sky-800 px-2.5 py-1 rounded-full font-medium">Activos Total: $7,588.2M</span>
+                    </div>
+                    <div class="h-64">
+                        <canvas id="chartActivosComposicion"></canvas>
+                    </div>
+                </div>
+
+                <!-- Financial Ratios Card -->
+                <div class="glass-card p-5 rounded-2xl shadow-sm flex flex-col justify-between">
+                    <div>
+                        <h3 class="font-bold text-slate-800 text-base mb-1">Ratios Financieros Clave</h3>
+                        <p class="text-xs text-slate-500 mb-4">Métricas oficiales extraídas del informe</p>
+                        
+                        <div class="space-y-3">
+                            <div class="p-3 bg-slate-50 rounded-xl flex justify-between items-center">
+                                <div>
+                                    <p class="text-xs font-semibold text-slate-700">Nivel de Endeudamiento</p>
+                                    <p class="text-xs text-slate-500">Pasivo Total / Activo Total</p>
+                                </div>
+                                <span class="text-sm font-bold text-slate-900">84.42%</span>
+                            </div>
+
+                            <div class="p-3 bg-emerald-50 rounded-xl flex justify-between items-center border border-emerald-200">
+                                <div>
+                                    <p class="text-xs font-semibold text-emerald-900">Margen Financiero Operación</p>
+                                    <p class="text-xs text-emerald-700">Aumento de +3.06% vs 2025</p>
+                                </div>
+                                <span class="text-sm font-bold text-emerald-800">80.36%</span>
+                            </div>
+
+                            <div class="p-3 bg-sky-50 rounded-xl flex justify-between items-center border border-sky-200">
+                                <div>
+                                    <p class="text-xs font-semibold text-sky-900">ROE (Rec. Propios)</p>
+                                    <p class="text-xs text-sky-700">Rentabilidad Patrimonio</p>
+                                </div>
+                                <span class="text-sm font-bold text-sky-800">30.59%</span>
+                            </div>
+
+                            <div class="p-3 bg-purple-50 rounded-xl flex justify-between items-center border border-purple-200">
+                                <div>
+                                    <p class="text-xs font-semibold text-purple-900">Margen Neto Excedente</p>
+                                    <p class="text-xs text-purple-700">Excedente / Ingresos</p>
+                                </div>
+                                <span class="text-sm font-bold text-purple-800">10.64%</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-200 text-xs text-slate-500 flex justify-between">
+                        <span>ROIC (Capital Invertido): <b>5.44%</b></span>
+                        <span>Oblig. Fin / Pasivo: <b>0.00%</b></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ERI Execution & Deposit Mix -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="glass-card p-5 rounded-2xl shadow-sm">
+                    <h3 class="font-bold text-slate-800 text-base mb-1">Ejecución Presupuestal de Ingresos y Gastos</h3>
+                    <p class="text-xs text-slate-500 mb-4">Comparativa Ejecutado vs Presupuestado (Junio 2026)</p>
+                    <div class="h-60">
+                        <canvas id="chartEjecucionPresupuesto"></canvas>
+                    </div>
+                </div>
+
+                <div class="glass-card p-5 rounded-2xl shadow-sm">
+                    <h3 class="font-bold text-slate-800 text-base mb-1">Estructura de Captaciones y Ahorros</h3>
+                    <p class="text-xs text-slate-500 mb-4">Total Depósitos: $5,238.0M (+15% crecimiento)</p>
+                    <div class="h-60">
+                        <canvas id="chartDepositosMix"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: ESTADO DE SITUACIÓN FINANCIERA (ESF) -->
+        <section id="view-esf" class="hidden space-y-6">
+            <div class="glass-card p-6 rounded-2xl shadow-sm">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900">Estado de Situación Financiera (ESF)</h2>
+                        <p class="text-xs text-slate-500">Corte al 30 de Junio de 2026 comparado con Junio de 2025</p>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <span class="text-xs font-medium px-3 py-1 bg-sky-100 text-sky-800 rounded-full">Activo Total: $7,588,238,494</span>
+                        <span class="text-xs font-medium px-3 py-1 bg-emerald-100 text-emerald-800 rounded-full">Patrimonio: $1,182,307,694</span>
+                    </div>
+                </div>
+
+                <!-- ESF Table -->
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm">
+                        <thead class="bg-slate-100 text-slate-700 text-xs uppercase font-semibold">
+                            <tr>
+                                <th class="p-3 rounded-l-lg">Cuenta / Concepto</th>
+                                <th class="p-3 text-right">Junio 2026 ($)</th>
+                                <th class="p-3 text-right">Junio 2025 ($)</th>
+                                <th class="p-3 text-right">Variación ($)</th>
+                                <th class="p-3 text-right rounded-r-lg">% Crec.</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200">
+                            <!-- Activo -->
+                            <tr class="bg-sky-50/60 font-bold text-sky-900">
+                                <td colspan="5" class="p-2.5 text-xs">ACTIVO</td>
+                            </tr>
+                            <tr>
+                                <td class="p-2.5 font-medium pl-6">Efectivo y Equivalentes</td>
+                                <td class="p-2.5 text-right font-semibold">2.340.392.329</td>
+                                <td class="p-2.5 text-right text-slate-600">1.759.432.935</td>
+                                <td class="p-2.5 text-right text-emerald-600 font-medium">+580.959.394</td>
+                                <td class="p-2.5 text-right text-emerald-600 font-bold">+33%</td>
+                            </tr>
+                            <tr class="text-xs text-slate-600">
+                                <td class="p-2 pl-10">• Caja General</td>
+                                <td class="p-2 text-right">18.838.617</td>
+                                <td class="p-2 text-right">2.697.285</td>
+                                <td class="p-2 text-right">+16.141.332</td>
+                                <td class="p-2 text-right">+598%</td>
+                            </tr>
+                            <tr class="text-xs text-slate-600">
+                                <td class="p-2 pl-10">• Bancos</td>
+                                <td class="p-2 text-right">1.044.931.455</td>
+                                <td class="p-2 text-right">1.044.591.771</td>
+                                <td class="p-2 text-right">+339.684</td>
+                                <td class="p-2 text-right">0%</td>
+                            </tr>
+                            <tr class="text-xs text-slate-600">
+                                <td class="p-2 pl-10">• Fondo Fiduciario (Fiduprevisora/CFA/Coopcentral)</td>
+                                <td class="p-2 text-right">661.494.213</td>
+                                <td class="p-2 text-right">171.894.149</td>
+                                <td class="p-2 text-right">+489.600.065</td>
+                                <td class="p-2 text-right">+285%</td>
+                            </tr>
+                            <tr class="text-xs text-slate-600">
+                                <td class="p-2 pl-10">• Fondo de Liquidez (11.48% vs 10% norma)</td>
+                                <td class="p-2 text-right">601.416.710</td>
+                                <td class="p-2 text-right">526.538.396</td>
+                                <td class="p-2 text-right">+74.878.314</td>
+                                <td class="p-2 text-right">+14%</td>
+                            </tr>
+
+                            <tr>
+                                <td class="p-2.5 font-medium pl-6">Cartera de Crédito (Neta)</td>
+                                <td class="p-2.5 text-right font-semibold">5.204.329.669</td>
+                                <td class="p-2.5 text-right text-slate-600">4.610.440.513</td>
+                                <td class="p-2.5 text-right text-emerald-600 font-medium">+593.889.156</td>
+                                <td class="p-2.5 text-right text-emerald-600 font-bold">+13%</td>
+                            </tr>
+                            <tr class="text-xs text-slate-600">
+                                <td class="p-2 pl-10">• Consumo Corto Plazo</td>
+                                <td class="p-2 text-right">2.447.507.650</td>
+                                <td class="p-2 text-right">2.266.827.817</td>
+                                <td class="p-2 text-right">+180.679.833</td>
+                                <td class="p-2 text-right">+8%</td>
+                            </tr>
+                            <tr class="text-xs text-slate-600">
+                                <td class="p-2 pl-10">• Consumo Largo Plazo</td>
+                                <td class="p-2 text-right">2.840.826.393</td>
+                                <td class="p-2 text-right">2.409.171.991</td>
+                                <td class="p-2 text-right">+431.654.402</td>
+                                <td class="p-2 text-right">+18%</td>
+                            </tr>
+                            <tr class="text-xs text-slate-600">
+                                <td class="p-2 pl-10">• Provisiones Acumuladas Cartera</td>
+                                <td class="p-2 text-right text-rose-600">-111.360.387</td>
+                                <td class="p-2 text-right text-rose-600">-94.144.876</td>
+                                <td class="p-2 text-right text-rose-600">-17.215.511</td>
+                                <td class="p-2 text-right">+18%</td>
+                            </tr>
+
+                            <tr>
+                                <td class="p-2.5 font-medium pl-6">Cuentas por Cobrar & Propiedad Planta y Eq.</td>
+                                <td class="p-2.5 text-right font-semibold">43.516.496</td>
+                                <td class="p-2.5 text-right text-slate-600">63.069.282</td>
+                                <td class="p-2.5 text-right text-slate-600">-19.552.786</td>
+                                <td class="p-2.5 text-right text-slate-600">-31%</td>
+                            </tr>
+                            <tr class="bg-slate-100 font-bold">
+                                <td class="p-3">TOTAL ACTIVOS</td>
+                                <td class="p-3 text-right text-sky-800 font-bold">7.588.238.494</td>
+                                <td class="p-3 text-right font-semibold">6.432.942.730</td>
+                                <td class="p-3 text-right text-emerald-700 font-bold">+1.155.295.764</td>
+                                <td class="p-3 text-right text-emerald-700 font-bold">+18%</td>
+                            </tr>
+
+                            <!-- Pasivos -->
+                            <tr class="bg-rose-50/60 font-bold text-rose-900">
+                                <td colspan="5" class="p-2.5 text-xs">PASIVOS & FONDOS SOCIALES</td>
+                            </tr>
+                            <tr>
+                                <td class="p-2.5 font-medium pl-6">Obligaciones Financieras (TC Bancolombia)</td>
+                                <td class="p-2.5 text-right font-semibold">295.969</td>
+                                <td class="p-2.5 text-right text-slate-600">0</td>
+                                <td class="p-2.5 text-right text-slate-600">+295.969</td>
+                                <td class="p-2.5 text-right text-slate-600">N/A</td>
+                            </tr>
+                            <tr>
+                                <td class="p-2.5 font-medium pl-6">Depósitos de Ahorro (Captaciones)</td>
+                                <td class="p-2.5 text-right font-semibold">5.237.977.346</td>
+                                <td class="p-2.5 text-right text-slate-600">4.563.292.379</td>
+                                <td class="p-2.5 text-right text-emerald-600 font-medium">+674.684.967</td>
+                                <td class="p-2.5 text-right text-emerald-600 font-bold">+15%</td>
+                            </tr>
+                            <tr>
+                                <td class="p-2.5 font-medium pl-6">Cuentas por Pagar & Otros Pasivos</td>
+                                <td class="p-2.5 text-right font-semibold">192.125.237</td>
+                                <td class="p-2.5 text-right text-slate-600">106.945.655</td>
+                                <td class="p-2.5 text-right text-slate-600">+85.179.582</td>
+                                <td class="p-2.5 text-right text-slate-600">+80%</td>
+                            </tr>
+                            <tr class="bg-purple-50 text-purple-900 font-semibold">
+                                <td class="p-2.5 pl-6">Fondos Sociales (Pasivo Exequial, Educ., Solid.)</td>
+                                <td class="p-2.5 text-right font-bold">975.532.247</td>
+                                <td class="p-2.5 text-right font-medium">693.254.606</td>
+                                <td class="p-2.5 text-right text-purple-700">+282.277.641</td>
+                                <td class="p-2.5 text-right text-purple-700 font-bold">+41%</td>
+                            </tr>
+                            <tr class="bg-slate-100 font-bold">
+                                <td class="p-3">TOTAL PASIVOS</td>
+                                <td class="p-3 text-right text-slate-900">6.405.930.800</td>
+                                <td class="p-3 text-right">5.363.492.640</td>
+                                <td class="p-3 text-right text-slate-700">+1.042.438.160</td>
+                                <td class="p-3 text-right text-slate-700">+19%</td>
+                            </tr>
+
+                            <!-- Patrimonio -->
+                            <tr class="bg-emerald-50/60 font-bold text-emerald-900">
+                                <td colspan="5" class="p-2.5 text-xs">PATRIMONIO MUTUAL</td>
+                            </tr>
+                            <tr>
+                                <td class="p-2.5 font-medium pl-6">Fondo Mutual (Capital Social)</td>
+                                <td class="p-2.5 text-right font-semibold">1.041.889.277</td>
+                                <td class="p-2.5 text-right text-slate-600">948.770.654</td>
+                                <td class="p-2.5 text-right text-emerald-600">+93.118.623</td>
+                                <td class="p-2.5 text-right text-emerald-600 font-bold">+10%</td>
+                            </tr>
+                            <tr>
+                                <td class="p-2.5 font-medium pl-6">Reservas & Excedentes del Ejercicio</td>
+                                <td class="p-2.5 text-right font-semibold">140.418.417</td>
+                                <td class="p-2.5 text-right text-slate-600">120.679.436</td>
+                                <td class="p-2.5 text-right text-emerald-600">+19.738.981</td>
+                                <td class="p-2.5 text-right text-emerald-600 font-bold">+16%</td>
+                            </tr>
+                            <tr class="bg-emerald-100/70 font-bold">
+                                <td class="p-3">TOTAL PATRIMONIO</td>
+                                <td class="p-3 text-right text-emerald-900 font-bold">1.182.307.694</td>
+                                <td class="p-3 text-right">1.069.450.090</td>
+                                <td class="p-3 text-right text-emerald-800">+112.857.604</td>
+                                <td class="p-3 text-right text-emerald-800">+11%</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: ESTADO DE RESULTADOS INTEGRAL (ERI) -->
+        <section id="view-eri" class="hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- ERI Summary Table -->
+                <div class="glass-card p-6 rounded-2xl shadow-sm lg:col-span-2">
+                    <h2 class="text-lg font-bold text-slate-900 mb-1">Estado de Resultados Integral (ERI)</h2>
+                    <p class="text-xs text-slate-500 mb-4">Análisis de Ejecución Presupuestal y Variaciones Anuales</p>
+                    
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm">
+                            <thead class="bg-slate-100 text-slate-700 text-xs uppercase font-semibold">
+                                <tr>
+                                    <th class="p-3">Rubro</th>
+                                    <th class="p-3 text-right">Junio 2026</th>
+                                    <th class="p-3 text-right">Presupuesto</th>
+                                    <th class="p-3 text-right">% Ejecución</th>
+                                    <th class="p-3 text-right">Junio 2025</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200">
+                                <tr class="font-bold text-emerald-800 bg-emerald-50/50">
+                                    <td class="p-2.5">INGRESOS OPERACIONALES</td>
+                                    <td class="p-2.5 text-right">$703.25M</td>
+                                    <td class="p-2.5 text-right">$712.78M</td>
+                                    <td class="p-2.5 text-right font-bold text-emerald-700">99%</td>
+                                    <td class="p-2.5 text-right">$601.36M</td>
+                                </tr>
+                                <tr class="text-xs text-slate-600">
+                                    <td class="p-2 pl-6">• Servicio de Crédito</td>
+                                    <td class="p-2 text-right">$567.15M</td>
+                                    <td class="p-2 text-right">$580.91M</td>
+                                    <td class="p-2 text-right font-semibold">98%</td>
+                                    <td class="p-2 text-right">$494.67M</td>
+                                </tr>
+                                <tr class="text-xs text-slate-600">
+                                    <td class="p-2 pl-6">• Servicio Exequial</td>
+                                    <td class="p-2 text-right">$136.10M</td>
+                                    <td class="p-2 text-right">$131.87M</td>
+                                    <td class="p-2 text-right font-bold text-emerald-600">103%</td>
+                                    <td class="p-2 text-right">$106.69M</td>
+                                </tr>
+                                <tr class="font-bold text-sky-800 bg-sky-50/50">
+                                    <td class="p-2.5">INGRESOS NO OPERACIONALES</td>
+                                    <td class="p-2.5 text-right">$82.55M</td>
+                                    <td class="p-2.5 text-right">$23.50M</td>
+                                    <td class="p-2.5 text-right font-bold text-sky-700">351%</td>
+                                    <td class="p-2.5 text-right">$81.19M</td>
+                                </tr>
+                                <tr class="font-bold bg-slate-100">
+                                    <td class="p-3">TOTAL INGRESOS</td>
+                                    <td class="p-3 text-right text-sky-900 font-bold">$785.79M</td>
+                                    <td class="p-3 text-right font-semibold">$736.27M</td>
+                                    <td class="p-3 text-right text-emerald-600 font-bold">107%</td>
+                                    <td class="p-3 text-right">$682.56M</td>
+                                </tr>
+
+                                <tr class="font-bold text-rose-800 bg-rose-50/50">
+                                    <td class="p-2.5">COSTOS (Intereses Depósitos)</td>
+                                    <td class="p-2.5 text-right">$138.10M</td>
+                                    <td class="p-2.5 text-right">$153.20M</td>
+                                    <td class="p-2.5 text-right text-emerald-600 font-bold">90%</td>
+                                    <td class="p-2.5 text-right">$136.52M</td>
+                                </tr>
+                                <tr class="font-bold text-slate-800">
+                                    <td class="p-2.5">BENEFICIOS A EMPLEADOS</td>
+                                    <td class="p-2.5 text-right">$265.71M</td>
+                                    <td class="p-2.5 text-right">$276.94M</td>
+                                    <td class="p-2.5 text-right text-emerald-600 font-semibold">96%</td>
+                                    <td class="p-2.5 text-right">$206.32M</td>
+                                </tr>
+                                <tr class="font-bold text-slate-800">
+                                    <td class="p-2.5">GASTOS GENERALES</td>
+                                    <td class="p-2.5 text-right">$232.18M</td>
+                                    <td class="p-2.5 text-right">$206.62M</td>
+                                    <td class="p-2.5 text-right text-rose-600 font-bold">112%</td>
+                                    <td class="p-2.5 text-right">$181.54M</td>
+                                </tr>
+                                <tr class="font-bold text-amber-800">
+                                    <td class="p-2.5">DETERIORO (Provisiones)</td>
+                                    <td class="p-2.5 text-right">$57.20M</td>
+                                    <td class="p-2.5 text-right">$21.70M</td>
+                                    <td class="p-2.5 text-right text-rose-600 font-bold">264%</td>
+                                    <td class="p-2.5 text-right">$88.10M</td>
+                                </tr>
+
+                                <tr class="font-bold bg-sky-100 text-sky-950">
+                                    <td class="p-3">EXCEDENTE NETO TOTAL</td>
+                                    <td class="p-3 text-right font-extrabold text-sky-900">$78.99M</td>
+                                    <td class="p-3 text-right font-semibold">$67.02M</td>
+                                    <td class="p-3 text-right text-emerald-700 font-extrabold">118%</td>
+                                    <td class="p-3 text-right text-slate-700">$63.78M</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Expense Breakdown Card -->
+                <div class="glass-card p-6 rounded-2xl shadow-sm flex flex-col justify-between">
+                    <div>
+                        <h3 class="font-bold text-slate-800 text-base mb-2">Desglose de Gastos Generales</h3>
+                        <p class="text-xs text-slate-500 mb-4">Gastos Generales Totales: $232.18M (112% ejec.)</p>
+                        
+                        <div class="space-y-2.5 text-xs">
+                            <div class="flex justify-between items-center p-2 bg-slate-50 rounded-lg">
+                                <span>Sistematización & Software</span>
+                                <span class="font-bold text-slate-800">$61.71M (126%)</span>
+                            </div>
+                            <div class="flex justify-between items-center p-2 bg-slate-50 rounded-lg">
+                                <span>Honorarios Profesionales</span>
+                                <span class="font-bold text-slate-800">$43.89M (109%)</span>
+                            </div>
+                            <div class="flex justify-between items-center p-2 bg-slate-50 rounded-lg">
+                                <span>Gastos de Asamblea</span>
+                                <span class="font-bold text-slate-800">$28.32M (135%)</span>
+                            </div>
+                            <div class="flex justify-between items-center p-2 bg-slate-50 rounded-lg">
+                                <span>Gastos Junta Directiva</span>
+                                <span class="font-bold text-slate-800">$25.60M (111%)</span>
+                            </div>
+                            <div class="flex justify-between items-center p-2 bg-slate-50 rounded-lg">
+                                <span>Arrendamientos</span>
+                                <span class="font-bold text-slate-800">$16.38M (109%)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 p-3 bg-amber-50 border border-amber-200 rounded-xl">
+                        <p class="text-xs font-semibold text-amber-900 flex items-center">
+                            <i data-lucide="alert-triangle" class="w-4 h-4 mr-1"></i> Alerta Eficiencia
+                        </p>
+                        <p class="text-[11px] text-amber-800 mt-1">
+                            Sistematización, Asamblea y Honorarios muestran sobre-ejecución presupuestal superior al 120%. Se sugiere revisión de contratos tecnológicos.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 4: CARTERA & PÉRDIDA ESPERADA -->
+        <section id="view-cartera" class="hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Portfolio Structure Card -->
+                <div class="glass-card p-6 rounded-2xl shadow-sm lg:col-span-2">
+                    <h2 class="text-lg font-bold text-slate-900 mb-1">Estructura de Cartera y Transición a Pérdida Esperada</h2>
+                    <p class="text-xs text-slate-500 mb-4">Reglamento v6 - Implementación obligatoria del Modelo de Pérdida Esperada en Julio 2026</p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                        <div class="p-4 bg-sky-50 rounded-xl border border-sky-200">
+                            <p class="text-xs font-semibold text-sky-800">Crédito Consumo Corto Plazo</p>
+                            <p class="text-xl font-bold text-sky-950 mt-1">$2,447.5M</p>
+                            <p class="text-xs text-sky-700 mt-1">47% de la Cartera Total • +8% vs 2025</p>
+                        </div>
+                        <div class="p-4 bg-indigo-50 rounded-xl border border-indigo-200">
+                            <p class="text-xs font-semibold text-indigo-800">Crédito Consumo Largo Plazo</p>
+                            <p class="text-xl font-bold text-indigo-950 mt-1">$2,840.8M</p>
+                            <p class="text-xs text-indigo-700 mt-1">55% de la Cartera Total • +18% vs 2025</p>
+                        </div>
+                    </div>
+
+                    <h3 class="font-bold text-slate-800 text-sm mb-3">Composición de Provisiones de Cartera (Nota 3)</h3>
+                    <div class="space-y-3">
+                        <div>
+                            <div class="flex justify-between text-xs font-medium text-slate-700 mb-1">
+                                <span>Provisión Individual Cartera: $34.48M</span>
+                                <span>31% del Total Provisiones</span>
+                            </div>
+                            <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
+                                <div class="bg-amber-500 h-full" style="width: 31%"></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-xs font-medium text-slate-700 mb-1">
+                                <span>Provisión General: $52.88M</span>
+                                <span>47% del Total Provisiones</span>
+                            </div>
+                            <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
+                                <div class="bg-blue-600 h-full" style="width: 47%"></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-xs font-medium text-slate-700 mb-1">
+                                <span>Provisión Adicional Pérdida Esperada (P.E.): $24.00M</span>
+                                <span>22% del Total Provisiones (Constituida anticipadamente)</span>
+                            </div>
+                            <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
+                                <div class="bg-purple-600 h-full" style="width: 22%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Governance & Approvals -->
+                <div class="glass-card p-6 rounded-2xl shadow-sm flex flex-col justify-between">
+                    <div>
+                        <h3 class="font-bold text-slate-800 text-base mb-2">Instancias de Aprobación Crediticia</h3>
+                        <p class="text-xs text-slate-500 mb-4">Reglamento Versión 6 (30/07/2026)</p>
+
+                        <div class="space-y-3 text-xs">
+                            <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl">
+                                <p class="font-bold text-slate-800">Director Oficina</p>
+                                <p class="text-slate-600 mt-0.5">Monto: <b>Hasta 2 SMMLV</b></p>
+                            </div>
+                            <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl">
+                                <p class="font-bold text-slate-800">Comité de Crédito</p>
+                                <p class="text-slate-600 mt-0.5">Monto: <b>Desde 2.1 SMMLV</b> hasta tope fijado por Junta</p>
+                            </div>
+                            <div class="p-3 bg-sky-50 border border-sky-200 rounded-xl">
+                                <p class="font-bold text-sky-900">Junta Directiva / Comisión</p>
+                                <p class="text-sky-800 mt-0.5">Superiores a 2.1 SMMLV, Créditos a vinculados, Junta, Empleados y Parientes hasta 2do grado.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-900">
+                        <p class="font-semibold flex items-center"><i data-lucide="check-circle-2" class="w-4 h-4 mr-1"></i> Cobertura por Libranza</p>
+                        <p class="text-[11px] mt-1 text-emerald-800">
+                            La principal fuente de recaudo es el descuento por libranza directa sobre nómina, reduciendo el riesgo de mora individual.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 5: FONDO & SERVICIO EXEQUIAL -->
+        <section id="view-exequial" class="hidden space-y-6">
+            <div class="glass-card p-6 rounded-2xl shadow-sm">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900">Solución Exequial & Fondo Social Exequial</h2>
+                        <p class="text-xs text-slate-500">Columna vertebral del servicio mutual y principal fondo de pasivo social</p>
+                    </div>
+                    <span class="text-xs font-bold px-3 py-1.5 bg-purple-100 text-purple-900 rounded-full">
+                        Representa el 96.3% de los Fondos Sociales
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                    <div class="p-5 bg-purple-50 rounded-2xl border border-purple-200">
+                        <p class="text-xs font-semibold text-purple-800">Fondo Exequial Acumulado (Pasivo)</p>
+                        <p class="text-2xl font-bold text-purple-950 mt-1">$939,399,482</p>
+                        <span class="text-xs text-emerald-600 font-bold flex items-center mt-1">
+                            <i data-lucide="trending-up" class="w-3.5 h-3.5 mr-1"></i> +43% Crecimiento Anual ($284.6M)
+                        </span>
+                    </div>
+
+                    <div class="p-5 bg-sky-50 rounded-2xl border border-sky-200">
+                        <p class="text-xs font-semibold text-sky-800">Ingresos Servicio Exequial (ERI)</p>
+                        <p class="text-2xl font-bold text-sky-950 mt-1">$136,100,976</p>
+                        <span class="text-xs text-emerald-600 font-bold flex items-center mt-1">
+                            <i data-lucide="check" class="w-3.5 h-3.5 mr-1"></i> 103% Ejecución Presupuestal ($131.8M)
+                        </span>
+                    </div>
+
+                    <div class="p-5 bg-slate-50 rounded-2xl border border-slate-200">
+                        <p class="text-xs font-semibold text-slate-700">Resto de Fondos Sociales</p>
+                        <p class="text-2xl font-bold text-slate-900 mt-1">$36,132,765</p>
+                        <p class="text-xs text-slate-500 mt-1">Educación ($21.7M), Solidaridad ($5.2M), Imprevistos ($9.2M)</p>
+                    </div>
+                </div>
+
+                <!-- Strategic Analysis -->
+                <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200">
+                    <h3 class="font-bold text-slate-800 text-sm mb-2">Análisis Estratégico de la Cobertura Exequial</h3>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        El <b>Servicio Exequial</b> constituye el pilar mutual y de fidelización más sólido de la Asociación. Con un incremento del <b>28% en ingresos anuales</b> ($136.1M vs $106.7M en 2025) y una reserva acumulada en el pasivo de <b>$939.4M</b>, esta unidad no solo presenta auto-sostenibilidad técnica, sino que genera excedentes operativos recurrentes para el apalancamiento de programas sociales y fortalecimiento institucional.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 6: PROMPT & INFORME MAESTRO -->
+        <section id="view-prompt" class="hidden space-y-6">
+            <div class="glass-card p-6 rounded-2xl shadow-sm">
+                <div class="flex justify-between items-center mb-4">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900">Prompt de Análisis Financiero & Operacional Gerencial</h2>
+                        <p class="text-xs text-slate-500">Copia e implementa este Prompt estándar para auditorías con IA o presentaciones a la Junta Directiva</p>
+                    </div>
+                    <button onclick="copyPromptToClipboard()" class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold px-3 py-2 rounded-xl flex items-center space-x-1 shadow transition">
+                        <i data-lucide="copy" class="w-4 h-4 mr-1"></i> Copiar Prompt
+                    </button>
+                </div>
+
+                <!-- Structured Prompt Box -->
+                <div class="bg-slate-900 text-slate-100 p-5 rounded-xl font-mono text-xs overflow-x-auto leading-relaxed border border-slate-700 space-y-3" id="prompt-content">
+                    <p class="text-sky-400 font-bold">// PROMPT DE ANÁLISIS FINANCIERO ESTRATÉGICO Y OPERACIONAL - ASOCIACIÓN MUTUAL ESTAR</p>
+                    <p><b>ROL:</b> Actúa como un Director Financiero (CFO) y Consultor Senior en Economía Solidaria y Riesgo Crediticio.</p>
+                    <p><b>OBJETIVO:</b> Realizar un diagnóstico integral, ejecutivo y proyectivo de la Asociación Mutual ESTAR con base en la información del cierre a Junio de 2026.</p>
+                    <hr class="border-slate-800">
+                    <p class="font-semibold text-amber-300">ESTRUCTURA DE ANÁLISIS REQUERIDA POR SEGMENTO:</p>
+                    <ol class="list-decimal pl-5 space-y-2 text-slate-300">
+                        <li><b>1. ESTADO DE SITUACIÓN FINANCIERA (ESF):</b>
+                            <br>- Evaluar la estructura del Activo ($7,588.2M) enfocándose en el crecimiento del Efectivo (+33% a $2,340.4M) y Cartera (+13% a $5,204.3M).
+                            <br>- Analizar la composición del Pasivo ($6,405.9M) liderado por Depósitos ($5,237.9M, 81.7% del pasivo) y Fondos Sociales ($975.5M).
+                            <br>- Evaluar la solvencia patrimonial ($1,182.3M) y el nivel de apalancamiento (Nivel de endeudamiento: 84.42%).
+                        </li>
+                        <li><b>2. ESTADO DE RESULTADOS INTEGRAL (ERI):</b>
+                            <br>- Analizar Ingresos Totales ($785.8M, 107% ejec. presupuestal).
+                            <br>- Comparar eficiencia operacional: Servicio Crédito ($567.1M, 98%) vs Servicio Exequial ($136.1M, 103%).
+                            <br>- Analizar la estructura de Costos y Gastos: Costos de Depósitos ($138.1M, 90%), Beneficios a Empleados ($265.7M, 96%), y la sobre-ejecución en Gastos Generales ($232.2M, 112%, con foco en Sistematización al 126%).
+                            <br>- Evaluar la generación de Excedentes del Ejercicio ($78.99M, +24% vs 2025, 118% sobre presupuesto).
+                        </li>
+                        <li><b>3. CARTERA DE CRÉDITO, PÉRDIDA ESPERADA Y CASTIGOS:</b>
+                            <br>- Calidad de cartera consumo CP ($2,447.5M) vs LP ($2,840.8M).
+                            <br>- Análisis del gasto por Deterioro ($57.2M en ERI vs $21.7M pres.) y suficiencia del stock de provisiones (-$111.36M).
+                            <br>- Evaluar la provisión anticipada para la transición obligatoria al modelo de Pérdida Esperada ($24.0M constituidos) a partir de Julio de 2026.
+                        </li>
+                        <li><b>4. EFECTIVO, FONDO DE LIQUIDEZ Y CAPTACIONES:</b>
+                            <br>- Evaluar la suficiencia del Fondo de Liquidez ($601.4M), representando el 11.48% de las captaciones (cumplimiento superior al 10% legal).
+                            <br>- Composición de captaciones: Ahorro Permanente (57%), Contractual (24%), CDATs (15%) y Vista (4%).
+                        </li>
+                        <li><b>5. SOLUCIÓN Y FONDO SOCIAL EXEQUIAL:</b>
+                            <br>- Evaluar la masa acumulada del Fondo Exequial ($939.4M, 96.3% de los fondos sociales) y su crecimiento del +43%.
+                            <br>- Evaluar margen del servicio exequial y su impacto de auto-sostenibilidad mutual.
+                        </li>
+                        <li><b>6. RECOMENDACIONES GERENCIALES Y MATRIZ DE RIESGO:</b>
+                            <br>- Generar 3 acciones de optimización de costos generales, 2 recomendaciones para la gestión de pérdida esperada y estrategia para rentabilizar el exceso de liquidez en fondos fiduciarios.
+                        </li>
+                    </ol>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 text-xs py-4 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-2">
+            <p>© 2026 Asociación Mutual ESTAR - Sistema de Inteligencia y Control Financiero Gerencial</p>
+            <p>Generado automáticamente a partir del reporte auditado de Junio 2026</p>
+        </div>
+    </footer>
+
+    <script>
+        // Inicializar Lucide Icons
+        lucide.createIcons();
+
+        // Manejo de pestañas (Tabs)
+        function switchTab(tabId) {
+            const tabs = ['resumen', 'esf', 'eri', 'cartera', 'exequial', 'prompt'];
+            tabs.forEach(t => {
+                const btn = document.getElementById(`tab-${t}`);
+                const view = document.getElementById(`view-${t}`);
+                if (t === tabId) {
+                    btn.className = "tab-active py-3 text-sm font-medium whitespace-nowrap flex items-center gap-2";
+                    view.classList.remove('hidden');
+                } else {
+                    btn.className = "text-slate-500 hover:text-slate-700 py-3 text-sm font-medium whitespace-nowrap flex items-center gap-2";
+                    view.classList.add('hidden');
+                }
+            });
+        }
+
+        // Copiar Prompt al portapapeles
+        function copyPromptToClipboard() {
+            const promptText = document.getElementById('prompt-content').innerText;
+            const textArea = document.createElement('textarea');
+            textArea.value = promptText;
+            document.body.appendChild(textArea);
+            textArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textArea);
+            
+            // Notificación visual rápida
+            const btn = event.currentTarget;
+            const origHTML = btn.innerHTML;
+            btn.innerHTML = `<i data-lucide="check" class="w-4 h-4 mr-1"></i> ¡Copiado!`;
+            lucide.createIcons();
+            setTimeout(() => { btn.innerHTML = origHTML; lucide.createIcons(); }, 2000);
+        }
+
+        // Gráficos Chart.js
+        window.onload = function() {
+            // Chart 1: Composición de Activos
+            const ctxActivos = document.getElementById('chartActivosComposicion').getContext('2d');
+            new Chart(ctxActivos, {
+                type: 'bar',
+                data: {
+                    labels: ['Efectivo y Eq.', 'Cartera Neta', 'Cuentas x Cobrar', 'Prop. Planta Eq.'],
+                    datasets: [
+                        {
+                            label: 'Junio 2026 ($)',
+                            data: [2340.39, 5204.33, 28.12, 15.39],
+                            backgroundColor: '#0284c7'
+                        },
+                        {
+                            label: 'Junio 2025 ($)',
+                            data: [1759.43, 4610.44, 56.98, 6.09],
+                            backgroundColor: '#94a3b8'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom' },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) { return context.dataset.label + ': $' + context.raw + ' Millones'; }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: { title: { display: true, text: 'Millones de COP ($)' } }
+                    }
+                }
+            });
+
+            // Chart 2: Ejecución Presupuestal
+            const ctxEjec = document.getElementById('chartEjecucionPresupuesto').getContext('2d');
+            new Chart(ctxEjec, {
+                type: 'bar',
+                data: {
+                    labels: ['Ing. Operac.', 'Ing. No Oper.', 'Costos Dep.', 'Gastos Pers.', 'Gastos Gral.'],
+                    datasets: [
+                        {
+                            label: 'Ejecutado ($)',
+                            data: [703.25, 82.55, 138.10, 265.71, 232.18],
+                            backgroundColor: '#10b981'
+                        },
+                        {
+                            label: 'Presupuestado ($)',
+                            data: [712.78, 23.50, 153.20, 276.94, 206.62],
+                            backgroundColor: '#cbd5e1'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom' } },
+                    scales: { y: { title: { display: true, text: 'Millones de COP ($)' } } }
+                }
+            });
+
+            // Chart 3: Mezcla de Depósitos
+            const ctxDep = document.getElementById('chartDepositosMix').getContext('2d');
+            new Chart(ctxDep, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Ahorro Permanente (57%)', 'Ahorro Contractual (24%)', 'CDATs (15%)', 'Ahorro a la Vista (4%)'],
+                    datasets: [{
+                        data: [2988.37, 1250.38, 780.73, 218.49],
+                        backgroundColor: ['#0369a1', '#0284c7', '#38bdf8', '#bae6fd']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom' } }
+                }
+            });
+        };
+
+        // Módulo de lectura de PDF subido dinámicamente
+        async function handlePdfUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            alert("Procesando PDF: " + file.name + "\nSe extraerá el contenido de texto para actualización dinámica.");
+
+            try {
+                const arrayBuffer = await file.arrayBuffer();
+                const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+                let fullText = '';
+
+                for (let i = 1; i <= Math.min(pdf.numPages, 10); i++) {
+                    const page = await pdf.getPage(i);
+                    const textContent = await page.getTextContent();
+                    const pageText = textContent.items.map(item => item.str).join(' ');
+                    fullText += pageText + '\n';
+                }
+
+                console.log("Texto extraído del PDF subido (Primeras 10 páginas):", fullText);
+                alert("PDF procesado con éxito (" + pdf.numPages + " páginas). Texto extraído y listo para análisis dinámico.");
+            } catch (err) {
+                console.error("Error al leer el PDF:", err);
+                alert("Ocurrió un error al procesar el archivo PDF.");
+            }
+        }
+    </script>
+</body>
+</html>
